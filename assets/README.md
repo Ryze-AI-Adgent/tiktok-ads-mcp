@@ -1,0 +1,1 @@
+The terminal animation in features/csv-quickstart.gif comes from the bundled synthetic CSV command. Regenerate it with the renderer in .github/animation. Existing icons and marks retain their attribution in NOTICE and assets/logos/SOURCE.txt.

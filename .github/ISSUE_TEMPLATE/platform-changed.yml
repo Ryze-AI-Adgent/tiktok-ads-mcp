@@ -1,0 +1,22 @@
+name: Platform changed
+description: A menu path, report or column name changed in an ad or analytics platform
+labels: ["platform-changed", "good first issue"]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: "TikTok Ads Manager / Events Manager / GA4 / Shopify"
+    validations:
+      required: true
+  - type: input
+    id: skill-version
+    attributes:
+      label: Skill version
+      description: "From CHANGELOG.md or .claude-plugin/plugin.json"
+  - type: textarea
+    id: change
+    attributes:
+      label: Old path or column, and the new one
+    validations:
+      required: true

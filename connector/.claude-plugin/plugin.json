@@ -1,0 +1,14 @@
+{
+  "name": "ryze-connector",
+  "displayName": "Ryze AI connector",
+  "version": "1.2.0",
+  "description": "Ryze AI remote MCP server for Claude Code (https://connector.get-ryze.ai/mcp): ask about your TikTok Ads, Meta, Google Ads and GA4 data without exports. The tools you get depend on the platforms connected in your Ryze workspaces.",
+  "author": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=connector_author"
+  },
+  "homepage": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=connector_homepage",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://www.get-ryze.ai/privacy?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=connector_privacy",
+  "supportUrl": "https://help.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=connector_support"
+}

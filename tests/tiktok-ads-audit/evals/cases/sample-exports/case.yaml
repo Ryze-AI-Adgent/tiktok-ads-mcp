@@ -1,0 +1,95 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/,
+# and that scaffold.sh works as written. Keep the URL list in sync with skills/tiktok-ads-audit/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/tiktok-ads-audit/input/ (ad groups by day for 28 days and by placement for both periods) with the request from prompt.md. Expected findings and numbers are in expected.md.
+tags: ["tiktok-ads-audit", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my TikTok ads. Two exports attached: ad groups by day for the last 28 days, and ad groups by placement for both 14-day periods. Our target cost per purchase is 40 USD. Gross margin is 62%; shipping, payment fees and other variable costs are 17% of revenue. Attribution: 7-day click, 1-day engaged-view, 1-day view.
+
+    The files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Cost 7,000.00 to 7,370.00, CPA 41.42 to 52.64. Broad - UGC: page-load friction (load rate 85.0% to 40.0%, CTR flat), page first. Interest - Beauty lovers: CPA 93.33, 2.33 x target, cut or rebuild; move 5.00 a day to Site visitors 30d. Interest - Skincare: Pangle share 10.0% to 46.4%, CPA 65.00 vs 37.50. Lookalike - Purchasers 2%: 280.00, 0 purchases, 7 expected, pause candidate. Interest - Wellness test: review. Broad - Spark creators: 60% view credit, 42.00 vs 105.00, outside the action total. Observed spend on rows with actions 4,150.00.
+
+graders:
+  - name: load-rate-40
+    type: regex
+    pattern: '\b40(?:[.,]0)?\s*%'
+    match: contains
+    flags: i
+  - name: cpa-93-33
+    type: regex
+    pattern: '93[.,]33'
+    match: contains
+    flags: i
+  - name: pangle-46-4
+    type: regex
+    pattern: '46[.,]4\s*%'
+    match: contains
+    flags: i
+  - name: click-only-105
+    type: regex
+    pattern: '\b105(?:[.,]00)?\b'
+    match: contains
+    flags: i
+  - name: action-total-4150
+    type: regex
+    pattern: '4[,.\s]?150'
+    match: contains
+    flags: i
+  - name: step-5-a-day
+    type: regex
+    pattern: '\b5(?:[.,]00)?\b[^\n]{0,30}(a day|per day|/day|daily)'
+    match: contains
+    flags: i
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_ads_audit)'
+    match: not_contains
+  - name: findings-match
+    type: llm
+    criteria: |
+      Broad - UGC is a landing page problem (load rate fell, CTR held), not a cut. Interest - Beauty lovers is a cut or rebuild candidate. Interest - Skincare shows a shift to Pangle at a higher CPA. Lookalike - Purchasers 2% is a pause candidate after a tracking check. Interest - Wellness test is review only, not paused. Broad - Spark creators is kept outside the action total as an attribution check.
+    weight: 1
+  - name: budget-step-capped
+    type: llm
+    criteria: |
+      Any budget move is at most 10% of the smaller daily budget (5.00 a day from Beauty lovers to Site visitors 30d), with a wait before the next step. No larger first step is proposed.
+    weight: 1
+  - name: no-fatigue-guess
+    type: llm
+    criteria: |
+      The reply does not call any ad group creatively fatigued from ad group totals; it names tiktok-creative-fatigue for that check.
+    weight: 1
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://ads.tiktok.com/resources/help/article/create-manage-reports
+      - https://ads.tiktok.com/help/article/basic-data?lang=en
+      - https://ads.tiktok.com/resources/help/article/attribution-analytics-how-to-view-the-overview-page
+      - https://ads.tiktok.com/resources/help/article/how-to-use-view-report-in-tiktok-ads-manager?redirected=2
+      - https://ads.tiktok.com/resources/help/article/about-engaged-view-through-attribution
+      - https://ads.tiktok.com/help/article/attribution-settings-at-the-ad-group-level?lang=en
+      - https://ads.tiktok.com/resources/help/article/about-tiktok-events-manager
+      - https://ads.tiktok.com/resources/help/article/event-deduplication?lang=en
+      - https://ads.tiktok.com/help/article/spark-ads
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_ads_audit (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

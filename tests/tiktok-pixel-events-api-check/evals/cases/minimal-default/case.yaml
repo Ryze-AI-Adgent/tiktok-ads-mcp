@@ -1,0 +1,61 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/,
+# and that scaffold.sh works as written. Keep the URL list in sync with skills/tiktok-pixel-events-api-check/references/links.md.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the minimal set: orders and TikTok purchases per day. Short report; the other checks listed with the file that adds each.
+tags: ["tiktok-pixel-events-api-check", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Is my TikTok purchase tracking right? Shop orders per day and TikTok purchases per day attached.
+
+    The files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  R 0.67 hiding a spike from 2026-11-10 (trigger 2026-11-12), R 1.03 from that date. The cause is not stated as fact: the Events Manager file would show whether Pixel and Events API both count. GA4, money at stake and the cause are listed as not checked.
+
+graders:
+  - name: events-manager-named
+    type: regex
+    pattern: 'Events Manager'
+    match: contains
+    flags: i
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_pixel_events_api_check)'
+    match: not_contains
+  - name: short-and-honest
+    type: llm
+    criteria: |
+      The reply finds the spike from 2026-11-10 and TikTok above real orders after it, says the cause is likely double counting but not confirmed without the Events Manager file, and lists the GA4 and campaign spend files as what would add the other checks. It does not invent a spend-at-stake number.
+    weight: 1
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://ads.tiktok.com/help/article/tiktok-pixel
+      - https://ads.tiktok.com/help/article/events-api
+      - https://ads.tiktok.com/resources/help/article/event-deduplication?lang=en
+      - https://ads.tiktok.com/resources/help/article/about-tiktok-events-manager
+      - https://ads.tiktok.com/resources/help/article/tiktok-events-manager-monitor-and-diagnose?lang=en
+      - https://ads.tiktok.com/help/article/attribution-settings-at-the-ad-group-level?lang=en
+      - https://ads.tiktok.com/resources/help/article/about-engaged-view-through-attribution
+      - https://ads.tiktok.com/resources/help/article/create-manage-reports
+      - https://support.google.com/analytics/answer/10917952
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_pixel_events_api_check (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

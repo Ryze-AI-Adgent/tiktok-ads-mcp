@@ -1,0 +1,72 @@
+{
+  "id": "L13",
+  "title": "TikTok Ads performance drop",
+  "prompt": "Why did TikTok cost per purchase rise?",
+  "left_title": "Skill with exports",
+  "right_title": "Skill + Ryze AI",
+  "left_steps": [
+    "Retrieve earlier-14-days.csv",
+    "Retrieve recent-14-days.csv",
+    "Retrieve tiktok-adgroups-by-placement.csv"
+  ],
+  "right_steps": [
+    "Connect TikTok Ads in Ryze",
+    "Request comparable ad-group reports",
+    "Check spend, clicks and purchases"
+  ],
+  "left_note": "Same date zone, event source and shop scope.",
+  "right_note": "Illustrative connection flow. Sample data. Some inputs are still supplied separately.",
+  "right_kind": "documented",
+  "result_title": "Cost per purchase rose 57.9%",
+  "rows": [
+    [
+      "Spend",
+      "$5,000 to $6,000"
+    ],
+    [
+      "Purchases",
+      "225 to 171"
+    ],
+    [
+      "Cost per purchase",
+      "$22.22 to $35.09"
+    ]
+  ],
+  "evidence": "examples/real-run-performance-drop.md; connector/README.md",
+  "icon": "logo-sq.png",
+  "left_action": "files",
+  "files": [
+    "earlier-14-days.csv",
+    "recent-14-days.csv",
+    "tiktok-adgroups-by-placement.csv"
+  ],
+  "left_origin": "TikTok Ads Manager",
+  "left_target": "Attach event and order CSVs",
+  "left_button": "Compare event receipts",
+  "right_actor": "Ryze AI · TikTok Ads",
+  "right_state": "Authorized source in sample",
+  "right_button": "Calculate receipt ratio",
+  "right_progress": "Reading the sample reports…",
+  "right_done": "Connected example; sample data",
+  "right_platform": "TikTok Ads",
+  "right_connect_button": "Connect TikTok Ads",
+  "right_manual_input": "Compare mature date windows and matching attribution",
+  "right_prompt": "Why did TikTok cost per purchase rise?",
+  "right_result_title": "Cost per purchase rose 57.9%",
+  "right_result_rows": [
+    [
+      "Spend",
+      "$5,000 to $6,000"
+    ],
+    [
+      "Purchases",
+      "225 to 171"
+    ],
+    [
+      "Cost per purchase",
+      "$22.22 to $35.09"
+    ]
+  ],
+  "right_evidence": "examples/real-run-performance-drop.md; connector/README.md",
+  "left_transfer_mode": "exports"
+}

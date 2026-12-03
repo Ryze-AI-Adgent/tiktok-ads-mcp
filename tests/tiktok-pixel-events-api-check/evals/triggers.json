@@ -1,0 +1,66 @@
+{
+  "skill": "tiktok-pixel-events-api-check",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs.",
+  "runs": 3,
+  "should_trigger": [
+    "TikTok shows 210 purchases but GA4 shows 120. Which one is right?",
+    "We added the TikTok Events API through our Shopify app and now TikTok reports more purchases than we have orders. Is it double counting?",
+    "Check my TikTok pixel against Shopify orders, day by day, for the last 30 days.",
+    "GA4 stopped showing any purchases from TikTok last week but TikTok still reports sales. What broke?",
+    "Here are my Shopify orders per day and TikTok purchases per day (two CSVs). Is TikTok tracking right?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Meta shows 140 purchases but Shopify has 96 orders. Is the Meta pixel double counting?",
+      "similar_because": "pixel, purchases against orders",
+      "right_skill": "conversion-tracking-check in conversion-tracking-skills"
+    },
+    {
+      "prompt": "How do I install the TikTok pixel on my WordPress site?",
+      "similar_because": "TikTok Pixel",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Which TikTok ad groups should I cut? CPA doubled.",
+      "similar_because": "TikTok purchases, CPA",
+      "right_skill": "tiktok-ads-audit"
+    },
+    {
+      "prompt": "Build UTM links for my TikTok, Meta and newsletter campaigns.",
+      "similar_because": "UTM tags, TikTok source in GA4",
+      "right_skill": "none"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "since the 10th tiktok says we sell more than we actually ship. orders and tiktok daily exports attached",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is my TikTok Events API deduplicated with the browser pixel? Events Manager numbers per day attached.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Why is TikTok's purchase count so different from GA4 for the same week? Both exports attached.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Write a TikTok ad script for Black Friday.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Are my Google Ads conversions counted twice with the GA4 import?",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Which TikTok creatives are fatigued? weekly export attached",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

@@ -1,0 +1,69 @@
+# Weekly check that every external link in the repository still opens.
+# Links are opened without utm_* labels, so this check does not show up as GitHub visits in analytics.
+# Blocked or rate-limited answers (401, 403, 429) are listed but not counted as broken.
+# One living issue: opened or updated when links are broken, closed when they work again.
+# Uses only GITHUB_TOKEN; no secrets, no outside services. not verified: never run on GitHub yet.
+name: links
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: links
+  cancel-in-progress: false
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    env:
+      ISSUE_TITLE: "Broken links (weekly link check)"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      # While the repository is private, its own pages (issues/new, releases, labels, the root) answer 404
+      # to anonymous requests, so they are skipped; once it is public they are checked like any other link.
+      # If privacy cannot be read, own links are skipped too (no false "broken" issue).
+      - name: Open every external link (timeout 15 s, 2 retries)
+        id: check
+        env:
+          EVENT_PRIVATE: ${{ github.event.repository.private }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          private="$EVENT_PRIVATE"
+          if [ -z "$private" ]; then private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>/dev/null); fi
+          skip=()
+          if [ "$private" != "false" ]; then
+            echo "Repository private (or unknown: '$private'): its own github.com pages are not opened."
+            skip=(--skip-prefix "https://github.com/$GITHUB_REPOSITORY")
+          fi
+          python3 .github/scripts/validate_repo.py . --check-links --timeout 15 --retries 2 --summary report.md "${skip[@]}"
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Open, update or close the living issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXIT_CODE: ${{ steps.check.outputs.exit_code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          num=$(gh issue list --state all --search "in:title \"$ISSUE_TITLE\"" --json number,title \
+                --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ "$EXIT_CODE" = "0" ]; then
+            if [ -n "$num" ] && [ "$(gh issue view "$num" --json state --jq .state)" = "OPEN" ]; then
+              gh issue close "$num" --comment "All links open again ($RUN_URL). Closing automatically."
+            fi
+            exit 0
+          fi
+          { echo "The weekly link check found broken links. Run: $RUN_URL"; echo; cat report.md 2>/dev/null; } > body.md
+          if [ -z "$num" ]; then
+            gh issue create --title "$ISSUE_TITLE" --body-file body.md
+          else
+            gh issue edit "$num" --body-file body.md
+            gh issue reopen "$num" 2>/dev/null || true
+          fi
+          exit 1

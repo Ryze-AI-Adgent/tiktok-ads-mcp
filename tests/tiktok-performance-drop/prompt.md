@@ -1,0 +1,1 @@
+Why did our TikTok cost per purchase rise? Compare October 26 to November 8 with November 9 to 22 in the attached report. The conversion window is closed for both periods, attribution stayed the same, and the export includes every ad group with spend. We do not have a change log or a placement report.

@@ -1,0 +1,66 @@
+{
+  "skill": "tiktok-creative-fatigue",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs.",
+  "runs": 3,
+  "should_trigger": [
+    "Are my TikTok ads fatigued? Results have been sliding for three weeks on our best Spark ad.",
+    "Which TikTok creatives should I replace this week? I can export ads by week for two months.",
+    "CTR keeps falling on my TikTok ads, is it the creative? It went from 1.5% to 0.9% on one ad.",
+    "Frequency is going up on my TikTok retargeting ad, should I make a new video or widen the audience?",
+    "Here is my TikTok ads export by week for 8 weeks (ads_weekly.csv). Tell me which ads are worn out and the rotation order."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write three new TikTok ad scripts for our serum launch.",
+      "similar_because": "TikTok creatives, replacing tired ads",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Audit my whole TikTok account: CPA, landing pages, placements and budgets.",
+      "similar_because": "TikTok Ads, exports",
+      "right_skill": "tiktok-ads-audit"
+    },
+    {
+      "prompt": "TikTok shows more purchases than Shopify. Is the pixel counting twice?",
+      "similar_because": "TikTok Ads, results changing",
+      "right_skill": "tiktok-pixel-events-api-check"
+    },
+    {
+      "prompt": "Are my Instagram ads fatigued? Weekly Ads Manager export attached.",
+      "similar_because": "creative fatigue, weekly export",
+      "right_skill": "meta-creative-fatigue in meta-ads-skills"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "our ugc video on tiktok was great in october, now nobody clicks. same targeting. weekly export attached (tt_ads.csv)",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "How often should I swap TikTok creatives? I have 8 weeks of weekly ad data and want a rotation order from it.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "People stop watching after the first second on one TikTok ad but clicks look fine. Is the hook worn out? Weekly data attached.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Make me a storyboard for a 15s TikTok ad.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Which TikTok ad groups should I pause to cut wasted spend? 28-day export attached.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "My Google Ads RSA headlines have low ad strength, which should I replace?",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

@@ -1,0 +1,22 @@
+{
+  "name": "tiktok-ads-skills",
+  "description": "TikTok Ads MCP and Claude skills by Ryze AI. Audit spend, spot creative fatigue, explain rising CPA, and check conversion tracking.",
+  "owner": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=plugin_marketplace_owner"
+  },
+  "plugins": [
+    {
+      "name": "tiktok-ads",
+      "source": "./",
+      "version": "1.2.0",
+      "description": "TikTok Ads MCP and Claude skills by Ryze AI. Audit spend, spot creative fatigue, explain rising CPA, and check conversion tracking."
+    },
+    {
+      "name": "ryze-connector",
+      "source": "./connector",
+      "version": "1.2.0",
+      "description": "Ryze AI remote MCP server for Claude Code (https://connector.get-ryze.ai/mcp): ask about your TikTok Ads, Meta, Google Ads and GA4 data without exports."
+    }
+  ]
+}

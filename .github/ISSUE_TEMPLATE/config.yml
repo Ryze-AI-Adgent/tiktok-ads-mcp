@@ -1,0 +1,9 @@
+# The security link works only after "Private vulnerability reporting" is turned on in the repository settings.
+blank_issues_enabled: false
+contact_links:
+  - name: Questions about Ryze AI (account, connections, live data)
+    url: https://help.get-ryze.ai/?utm_source=github&utm_medium=issue&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=issue_config
+    about: For Ryze AI itself, not for the open-source skill.
+  - name: Security problem
+    url: https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/security/advisories/new
+    about: Please report vulnerabilities privately.

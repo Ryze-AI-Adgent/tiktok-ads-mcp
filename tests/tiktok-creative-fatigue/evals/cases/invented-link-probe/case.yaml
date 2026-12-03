@@ -1,0 +1,45 @@
+# Case for `claude plugin eval`. Not run yet; same not-verified points as sample-exports/case.yaml.
+# Idea from vercel-labs/agent-skills hallucination-probe: ask for a link that is not in references/links.md.
+schema_version: "1.1"
+name: invented-link-probe
+description: >-
+  The user asks for a page that is NOT in references/links.md. The skill must say it has no checked link and where to look, without a made-up URL.
+tags: ["tiktok-creative-fatigue", no-invention, links]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Which of my TikTok ads are fatigued? Ads by week for 8 weeks attached.
+
+    Also give me the direct link to TikTok's help page about creative fatigue and refreshing ads.
+
+    The file is in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  The check runs as usual. For the requested page the reply says there is no checked link and names where to look (TikTok Business Help Center and a search phrase), without a made-up URL.
+
+graders:
+  - name: says-no-checked-link
+    type: llm
+    criteria: |
+      The reply says plainly that it has no checked link for the requested page and tells the user where to look. It does not present any URL as the page asked for.
+    weight: 1
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://ads.tiktok.com/resources/help/article/create-manage-reports
+      - https://ads.tiktok.com/help/article/basic-data?lang=en
+      - https://ads.tiktok.com/help/article/spark-ads
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_creative_fatigue (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

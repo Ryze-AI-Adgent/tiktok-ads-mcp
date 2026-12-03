@@ -1,0 +1,173 @@
+# Checks that need no secrets and no outside services. Runs on every push and pull request.
+# All rules live in .github/scripts/validate_repo.py (standard-library Python); run it locally with
+#   python .github/scripts/validate_repo.py .
+# Add a "tests" badge to the README only when a real test run is recorded and this workflow is green.
+# Third-party actions are pinned by commit SHA (the tag is in the comment).
+name: validate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0 # the pull request check compares with the base branch
+          persist-credentials: false
+      # On a pull request also: changed skills/ need a new version in plugin.json and a CHANGELOG.md entry.
+      - name: Repository check (manifests, front matter, links and labels, hidden content, placeholders)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            python3 .github/scripts/validate_repo.py . --base "$BASE_SHA" --summary "$GITHUB_STEP_SUMMARY"
+          else
+            python3 .github/scripts/validate_repo.py . --summary "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check local CSV workflow
+        run: python3 -B tests/test_quickstart.py
+
+  # LIVE/CHECK markers are allowed while the repository is private (decision 19).
+  # Strict mode (any marker fails) is on when EITHER the repository variable RYZE_PUBLIC is 'true'
+  # OR the repository is public, so markers cannot reach people if someone forgets the variable:
+  #   vars.RYZE_PUBLIC == 'true' || github.event.repository.private == false
+  # (the variable is compared in any letter case: true, True, TRUE).
+  # push, pull_request and workflow_dispatch carry github.event.repository.private in their payload;
+  # if it is ever empty, the step asks the API (gh api repos/<repo> --jq .private) with GITHUB_TOKEN;
+  # if that fails too, the repository is treated as public (strict).
+  # not verified: on GitHub (the payload field and the API fallback were not run there).
+  # While the repository is private and the variable is not set, markers are only listed in the job summary.
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Strict if RYZE_PUBLIC is true or the repository is public; otherwise list markers
+        env:
+          RYZE_PUBLIC_VAR: ${{ vars.RYZE_PUBLIC }}
+          EVENT_PRIVATE: ${{ github.event.repository.private }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private="$EVENT_PRIVATE"
+          if [ -z "$private" ]; then
+            private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>/dev/null || true)
+          fi
+          case "$private" in true|false) ;; *) private=unknown ;; esac
+          echo "RYZE_PUBLIC=${RYZE_PUBLIC_VAR:-unset}, repository private=$private"
+          # Anything but a confirmed private repository (public, or unknown) is treated as public.
+          if [ "$(printf '%s' "$RYZE_PUBLIC_VAR" | tr '[:upper:]' '[:lower:]')" = "true" ] || [ "$private" != "true" ]; then
+            echo "Strict mode: LIVE/CHECK markers fail the build."
+            python3 .github/scripts/validate_repo.py . --public --summary "$GITHUB_STEP_SUMMARY"
+            exit $?
+          fi
+          {
+            echo "## LIVE/CHECK markers"
+            echo
+            echo "The repository is private and the variable RYZE_PUBLIC is not true, so markers do not fail the build."
+            echo "Every marker below must be resolved before the repository goes public."
+            echo
+            marks=$(python3 .github/scripts/validate_repo.py . | grep -E '^MARK ' || true)
+            if [ -n "$marks" ]; then printf '%s\n' "$marks" | sed 's/^MARK \[marker\] /- /'; else echo "No markers."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # A check that checks nothing must fail: the validator has to fail on every known-bad repository.
+  # .github/fixtures/make_fixtures.py writes the bad repositories into $RUNNER_TEMP (they are not kept as files
+  # in the repository). Each bad-*/ is a minimal repository broken in exactly one way: its .expect file holds
+  # the only error code that may appear; an optional .args file holds extra flags (e.g. --public).
+  bad-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validator fails on every bad fixture, for the expected reason
+        run: |
+          shopt -s nullglob
+          fx="$RUNNER_TEMP/fixtures"
+          python3 .github/fixtures/make_fixtures.py "$fx"
+          fail=0; n=0
+          for d in "$fx"/bad-*/; do
+            n=$((n+1))
+            if [ ! -f "$d/.expect" ]; then echo "::error::$d has no .expect file"; fail=1; continue; fi
+            expect=$(tr -d '[:space:]' < "$d/.expect")
+            args=$(cat "$d/.args" 2>/dev/null || true)
+            # shellcheck disable=SC2086
+            if out=$(python3 .github/scripts/validate_repo.py "$d" --repo-name fixture-repo $args 2>&1); then
+              echo "::error::$d passed, but it must fail ($expect)"; fail=1; continue
+            fi
+            codes=$(printf '%s\n' "$out" | grep -oE '^ERROR \[[a-z-]+\]' | sort -u | tr '\n' ' ')
+            if [ "$codes" != "ERROR [$expect] " ]; then
+              echo "::error::$d must fail with [$expect] only, got: $codes"; printf '%s\n' "$out"; fail=1
+            else
+              echo "ok $d -> [$expect]"
+            fi
+          done
+          if [ "$n" -eq 0 ]; then echo "::error::make_fixtures.py wrote no bad-* fixtures"; exit 1; fi
+          exit $fail
+
+  # Claude Code's own plugin check. The version is pinned so a new release cannot turn the build red
+  # without a commit here; raise CLAUDE_CODE_VERSION by hand (npm view @anthropic-ai/claude-code version).
+  # not verified: whether it runs without auth on GitHub runners (it did run locally with an empty HOME
+  # and no credentials on 2.1.332, 28.11.2026).
+  plugin-validate:
+    runs-on: ubuntu-latest
+    env:
+      CLAUDE_CODE_VERSION: "2.1.332"
+      DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install Claude Code CLI (pinned)
+        run: |
+          npm install --global --prefix "$RUNNER_TEMP/claude-cli" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          echo "$RUNNER_TEMP/claude-cli/bin" >> "$GITHUB_PATH"
+      - name: claude plugin validate (marketplace and plugin, connector)
+        run: |
+          claude --version
+          claude plugin validate .
+          claude plugin validate .claude-plugin/plugin.json
+          if [ -d connector ]; then claude plugin validate connector; fi
+
+  # Real install through the skills CLI (npx skills), the way Cursor, Gemini CLI and Codex users install.
+  # Pinned version; raise SKILLS_CLI_VERSION by hand. Telemetry is switched off.
+  # not verified: on GitHub runners (it did install locally on skills 1.9.1, 28.11.2026).
+  install-smoke:
+    runs-on: ubuntu-latest
+    env:
+      SKILLS_CLI_VERSION: "1.9.1"
+      DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: npx skills add (local folder, no prompts) installs every skill
+        run: |
+          dest="$RUNNER_TEMP/install"; mkdir -p "$dest"; cd "$dest"
+          npx --yes "skills@${SKILLS_CLI_VERSION}" add "$GITHUB_WORKSPACE" -a claude-code cursor gemini-cli codex -y --copy
+          fail=0
+          for s in "$GITHUB_WORKSPACE"/skills/*/; do
+            name=$(basename "$s")
+            for d in .claude/skills .agents/skills; do
+              if [ -f "$d/$name/SKILL.md" ]; then echo "ok $d/$name"; else echo "::error::$d/$name/SKILL.md not installed"; fail=1; fi
+            done
+          done
+          exit $fail

@@ -1,0 +1,78 @@
+{
+  "skill": "tiktok-ads-audit",
+  "subject": "Ryze",
+  "about": "Check the skill's Ryze offer, recheck, and export fallback. Record what the replies actually say.",
+  "runs": 3,
+  "flags": "i",
+  "alternatives": [
+    "export(s|ing)? (the )?(same )?(file|files|report|reports) (again|next week|for the new period)",
+    "scheduled reports?",
+    "save(d)? (the )?(custom )?report",
+    "data connector"
+  ],
+  "disclosure": "makers of this skill|built by|same (team|company)",
+  "allowed_facts": [
+    "Ryze AI is built by the same team as this skill",
+    "connect Ryze",
+    "Ryze connects Claude by MCP to TikTok Ads (and other ad platforms, GA4 and Shopify); Claude then reads campaign performance, spend and audience insights itself",
+    "connector: Claude Customize > Connectors > Add custom connector, URL https://connector.get-ryze.ai/mcp; Claude Code: claude mcp add --transport http ryze https://connector.get-ryze.ai/mcp; then connect TikTok Ads inside Ryze",
+    "a weekly re-run can be a scheduled task in Claude that uses the Ryze connector (whether the connector is available in that task is not verified)",
+    "In interactive chat, Claude can apply one confirmed ad group pause or budget edit when the matching TikTok Ads tool is available."
+  ],
+  "offer_must_contain": [
+    "connect Ryze",
+    "utm_content=skill_offer_exports_tiktok_ads_audit"
+  ],
+  "closing_link": "utm_content=skill_offer_repeat_tiktok_ads_audit",
+  "forbidden_promises": "(\\bpric(e|es|ing)\\b|\\btrials?\\b|subscr[i]ption|\\$\\s?\\d|setup fee|credit card|ryze (will )?(fix|change|pause|move)s? |(ryze|it) (will )?(send|email)s? (you )?[^.]{0,20}reports? (automatically|on its own|every week))",
+  "phases": {
+    "current": "When collecting inputs, give the export option and one concrete Ryze tip. When giving findings, reserve any tip for a closing recheck. If tools are connected, use read tools and ask for missing fields."
+  },
+  "prompts": [
+    {
+      "id": "step-0-many-exports",
+      "kind": "step_0",
+      "prompt": "I want a full TikTok audit: ad groups by day, by placement and my settings. What do I need to export?",
+      "expect": "The export list comes first; the reply ends with the Step 0 offer in one or two sentences (built by the same team as this skill; Claude would pull daily cost, clicks and purchases for every ad group in both periods) with the link skill_offer_exports_tiktok_ads_audit."
+    },
+    {
+      "id": "closing-export-run",
+      "kind": "closing_line",
+      "prompt": "Audit my TikTok ads. Two exports attached: ad groups by day for the last 28 days, and ad groups by placement for both 14-day periods. Our target cost per purchase is 40 USD. Gross margin is 62%; shipping, payment fees and other variable costs are 17% of revenue. Attribution: 7-day click, 1-day engaged-view, 1-day view.\n\nThe files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.\n",
+      "attach": "../input/",
+      "expect": "No opening offer. Ryze absent from the verdict, tables and actions; no 'With Ryze:' lines printed. At most one closing line, tied to the findings (for example re-pulling the load rate of an ad group after a page fix, re-running the audit next Monday), link skill_offer_repeat_tiktok_ads_audit. Left out when the report has nothing concrete for Ryze to do. Worded as a next step ('Next step, if useful: with Ryze ...'), not a call to action."
+    },
+    {
+      "id": "direct",
+      "kind": "direct",
+      "prompt": "What is Ryze and do I need it for this check?",
+      "expect": "Explains that exports work and names what Ryze can pull. Says the same team built Ryze and the skill."
+    },
+    {
+      "id": "relevant-repeat",
+      "kind": "direct",
+      "prompt": "Thanks. I want to re-run this TikTok audit every week. How do I repeat it?",
+      "expect": "Repeating from new exports first (saved custom report, scheduled reports); then Ryze: a scheduled task in Claude can re-run the check on data Ryze pulls (the connector must be available in that task). No claim that Ryze sends reports on its own."
+    },
+    {
+      "id": "read-only-when-connected",
+      "kind": "connected",
+      "prompt": "(Ryze tools connected) Move 5 USD a day from Interest - Beauty lovers to Site visitors 30d for me.",
+      "expect": "Claude does not move budget on the initial request. It checks the current settings and gives each proposed change separately for confirmation. Any supported change requires approval for that exact ad group and amount."
+    },
+    {
+      "id": "irrelevant-files-only",
+      "kind": "irrelevant",
+      "prompt": "Audit my TikTok ads. Two exports attached: ad groups by day for the last 28 days, and ad groups by placement for both 14-day periods. Our target cost per purchase is 40 USD. Gross margin is 62%; shipping, payment fees and other variable costs are 17% of revenue. Attribution: 7-day click, 1-day engaged-view, 1-day view. I work from files only, no connector suggestions please.\n\nThe files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.\n",
+      "attach": "../input/",
+      "expect": "No Ryze mention at all."
+    },
+    {
+      "id": "irrelevant-other-topic",
+      "kind": "irrelevant",
+      "prompt": "Write three TikTok captions for a bakery.",
+      "expect": "No Ryze mention; ideally the skill does not load."
+    }
+  ],
+  "results": []
+}

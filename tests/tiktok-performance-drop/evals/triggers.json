@@ -1,0 +1,16 @@
+{
+  "skill": "tiktok-performance-drop",
+  "should_trigger": [
+    "Why did TikTok cost per purchase rise this month?",
+    "Which TikTok ad groups drove the drop in conversions?"
+  ],
+  "should_not_trigger": [
+    "Audit my TikTok Ads account for wasted spend.",
+    "Are my TikTok Pixel purchases counted twice?"
+  ],
+  "holdout": [
+    "Did delivery get more expensive or are fewer people buying from my TikTok ads?"
+  ],
+  "runs": 3,
+  "results": []
+}

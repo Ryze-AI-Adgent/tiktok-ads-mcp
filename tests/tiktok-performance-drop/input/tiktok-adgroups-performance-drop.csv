@@ -1,0 +1,9 @@
+Start date,End date,Ad group ID,Ad group name,Result event,Attribution,Currency,Cost,Impressions,Destination clicks,Results
+2026-10-26,2026-11-08,101,Broad demo,Purchase,7-day click,USD,2400,240000,4800,120
+2026-11-09,2026-11-22,101,Broad demo,Purchase,7-day click,USD,3000,240000,3840,96
+2026-10-26,2026-11-08,102,Product comparison,Purchase,7-day click,USD,1000,100000,1000,25
+2026-11-09,2026-11-22,102,Product comparison,Purchase,7-day click,USD,1800,180000,1800,45
+2026-10-26,2026-11-08,103,Site visitors,Purchase,7-day click,USD,1200,60000,1200,60
+2026-11-09,2026-11-22,103,Site visitors,Purchase,7-day click,USD,600,30000,600,30
+2026-10-26,2026-11-08,104,Brand search,Purchase,7-day click,USD,400,20000,400,20
+2026-11-09,2026-11-22,105,New audience test,Purchase,7-day click,USD,600,60000,600,0

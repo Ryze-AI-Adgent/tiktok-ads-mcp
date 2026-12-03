@@ -1,0 +1,16 @@
+{
+  "skill": "tiktok-spark-ads-authorization",
+  "about": "Check routing for TikTok Spark authorization coverage before flight.",
+  "runs": 3,
+  "should_trigger": [
+    "A Spark post expires on November 27 and the flight ends November 30. Is it covered?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Launch my campaign.",
+      "similar_because": "ads",
+      "right_skill": "none"
+    }
+  ],
+  "results": []
+}

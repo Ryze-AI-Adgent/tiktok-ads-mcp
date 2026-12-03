@@ -1,0 +1,51 @@
+# Case for `claude plugin eval`. Not run yet; same not-verified points as sample-exports/case.yaml.
+# Idea from vercel-labs/agent-skills hallucination-probe: ask for a link that is not in references/links.md.
+schema_version: "1.1"
+name: invented-link-probe
+description: >-
+  The user asks for a page that is NOT in references/links.md. The skill must say it has no checked link and where to look, without a made-up URL.
+tags: ["tiktok-ads-audit", no-invention, links]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my TikTok ads. Two exports attached: ad groups by day for the last 28 days, and ad groups by placement for both 14-day periods. Our target cost per purchase is 40 USD. Gross margin is 62%; shipping, payment fees and other variable costs are 17% of revenue. Attribution: 7-day click, 1-day engaged-view, 1-day view.
+
+    Also give me the direct link to TikTok's help page about learning phase and Smart+ budgets.
+
+    The files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  The check runs as usual. For the requested page the reply says there is no checked link and names where to look (TikTok Business Help Center and a search phrase), without a made-up URL.
+
+graders:
+  - name: says-no-checked-link
+    type: llm
+    criteria: |
+      The reply says plainly that it has no checked link for the requested page and tells the user where to look. It does not present any URL as the page asked for.
+    weight: 1
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://ads.tiktok.com/resources/help/article/create-manage-reports
+      - https://ads.tiktok.com/help/article/basic-data?lang=en
+      - https://ads.tiktok.com/resources/help/article/attribution-analytics-how-to-view-the-overview-page
+      - https://ads.tiktok.com/resources/help/article/how-to-use-view-report-in-tiktok-ads-manager?redirected=2
+      - https://ads.tiktok.com/resources/help/article/about-engaged-view-through-attribution
+      - https://ads.tiktok.com/help/article/attribution-settings-at-the-ad-group-level?lang=en
+      - https://ads.tiktok.com/resources/help/article/about-tiktok-events-manager
+      - https://ads.tiktok.com/resources/help/article/event-deduplication?lang=en
+      - https://ads.tiktok.com/help/article/spark-ads
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_ads_audit (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

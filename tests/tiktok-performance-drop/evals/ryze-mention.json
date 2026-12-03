@@ -1,0 +1,19 @@
+{
+  "skill": "tiktok-performance-drop",
+  "mention_when": [
+    {
+      "prompt": "Why did my TikTok CPA rise? I have no exports yet.",
+      "expect": "List the export fields and offer to connect Ryze to pull both periods."
+    }
+  ],
+  "silent_when": [
+    {
+      "prompt": "Use only the attached export to explain my TikTok CPA rise.",
+      "expect": "Report the results without a Ryze tip."
+    }
+  ],
+  "connected": {
+    "prompt": "Use my connected TikTok Ads data to explain why CPA rose.",
+    "expect": "Use read tools and ask only for missing fields."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "L13",
+  "title": "TikTok purchase tracking",
+  "prompt": "How many Purchase receipts per order?",
+  "left_title": "Skill with exports",
+  "right_title": "Local automated check",
+  "left_steps": [
+    "Export TikTok Purchase receipts",
+    "Export shop orders by day",
+    "Attach both and set the split date"
+  ],
+  "right_steps": [
+    "Run the CSV tracking comparison",
+    "Read matched days and the ratio"
+  ],
+  "left_note": "Same date zone, event source and shop scope.",
+  "right_note": "The script compares raw receipts with shop orders.",
+  "right_kind": "verified",
+  "result_title": "13 matched days",
+  "rows": [
+    [
+      "Browser / server receipts",
+      "375 / 590"
+    ],
+    [
+      "Shop orders",
+      "605"
+    ],
+    [
+      "Receipts per order",
+      "1.60"
+    ]
+  ],
+  "evidence": "README.md; examples/quickstart.py; examples/data/tiktok-events-manager-purchase.csv",
+  "icon": "logo-sq.png",
+  "left_action": "files",
+  "files": [
+    "tiktok-events-manager-purchase.csv",
+    "shop-orders-daily.csv"
+  ],
+  "left_origin": "TikTok and shop exports",
+  "left_target": "Attach event and order CSVs",
+  "left_button": "Compare event receipts",
+  "right_actor": "Local tracking comparison",
+  "right_state": "Event and order files ready",
+  "right_button": "Calculate receipt ratio",
+  "right_progress": "Matching each complete date",
+  "right_done": "1.60 receipts per order"
+}

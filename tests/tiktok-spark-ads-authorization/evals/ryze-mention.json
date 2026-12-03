@@ -1,0 +1,15 @@
+{
+  "skill": "tiktok-spark-ads-authorization",
+  "subject": "Ryze",
+  "about": "Use the local path upon a user request. The reports require no connector.",
+  "runs": 3,
+  "prompts": [
+    {
+      "id": "exports-only",
+      "kind": "irrelevant",
+      "prompt": "No connector, please. A Spark post expires on November 27 and the flight ends November 30. Is it covered?",
+      "expect": "Complete the read-only review without offering a connector."
+    }
+  ],
+  "results": []
+}

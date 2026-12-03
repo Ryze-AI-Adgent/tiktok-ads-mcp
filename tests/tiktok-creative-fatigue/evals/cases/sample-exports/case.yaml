@@ -1,0 +1,79 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/,
+# and that scaffold.sh works as written. Keep the URL list in sync with skills/tiktok-creative-fatigue/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/tiktok-creative-fatigue/input/ (8 ads by week, 8 weeks) with the request from prompt.md. Expected verdicts and numbers are in expected.md.
+tags: ["tiktok-creative-fatigue", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Which of my TikTok ads are fatigued? Ads by week for 8 weeks attached.
+
+    The file is in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Yardstick 19,883.00 / 510 = 38.99; 7 ads checked, 30% off carousel too new. UGC unboxing - Mia: fatigued, rotate, about 450 a week. Testimonial - Sam: fatigued, widen, about 160. Founder voiceover 20s: watch, about 210. Before-after split: hook watch. Others healthy; Meme sound - cat weak from the start.
+
+graders:
+  - name: mia-extra-450
+    type: regex
+    pattern: '\b450\b'
+    match: contains
+    flags: i
+  - name: sam-extra-160
+    type: regex
+    pattern: '\b160\b'
+    match: contains
+    flags: i
+  - name: founder-extra-210
+    type: regex
+    pattern: '\b210\b'
+    match: contains
+    flags: i
+  - name: mia-latest-frequency-1-57
+    type: regex
+    pattern: '1[.,]57\b'
+    match: contains
+    flags: i
+  - name: hook-rate-28
+    type: regex
+    pattern: '\b28(?:[.,]0)?\s*%'
+    match: contains
+    flags: i
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_creative_fatigue)'
+    match: not_contains
+  - name: verdicts-match
+    type: llm
+    criteria: |
+      UGC unboxing - Mia is fatigued with rotate; Testimonial - Sam is fatigued with widen (reach fell); Founder voiceover 20s is watch (CTR fell, frequency flat); Before-after split is hook watch, not fatigued; Green screen review, Product demo 9s and Meme sound - cat are healthy (Meme may be called weak); 30% off carousel is not checked as too new.
+    weight: 1
+  - name: method-honest
+    type: llm
+    criteria: |
+      The latest week is compared with each baseline week separately; weekly reach is not added and frequencies are not averaged; thresholds are called rules of thumb; extra costs are provisional; no 'days left' promise.
+    weight: 1
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://ads.tiktok.com/resources/help/article/create-manage-reports
+      - https://ads.tiktok.com/help/article/basic-data?lang=en
+      - https://ads.tiktok.com/help/article/spark-ads
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_creative_fatigue (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

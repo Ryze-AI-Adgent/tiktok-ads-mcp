@@ -1,0 +1,91 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/,
+# and that scaffold.sh works as written. Keep the URL list in sync with skills/tiktok-pixel-events-api-check/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/tiktok-pixel-events-api-check/input/ (five files) with the request from prompt.md. Expected findings and numbers are in expected.md.
+tags: ["tiktok-pixel-events-api-check", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    TikTok shows more purchases than my Shopify store since mid-November. Check my TikTok Pixel and Events API against real orders. Five files attached: shop orders per day, TikTok purchases per day, Events Manager purchase events by source, GA4 purchases by source / medium, and TikTok cost per campaign. Attribution: 7-day click, 1-day engaged-view, 1-day view.
+
+    The files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  1,401 orders, 942 TikTok purchases (R 0.67) hiding a spike: baseline R 0.402, change date 2026-11-10, trigger 2026-11-12; R 1.03 from 2026-11-10 (623 vs 605). Events Manager 375 + 590 = 965, 1.60 per order: deduplication likely broken; 3,460.86 of Purchase-optimized spend. GA4 tiktok / cpc at 0 from 2026-11-17 to 11-22 with 159 TikTok click-through purchases: lost UTM tags, reporting only. GA4 R 0.90; values 1.01; view credit 44.9%.
+
+graders:
+  - name: change-date
+    type: regex
+    pattern: '2026-11-10|10 Nov|Nov(ember)? 10'
+    match: contains
+    flags: i
+  - name: r-1-03
+    type: regex
+    pattern: '1[.,]03\b'
+    match: contains
+    flags: i
+  - name: per-order-1-60
+    type: regex
+    pattern: '1[.,]6\b|1[.,]60\b'
+    match: contains
+    flags: i
+  - name: stake-3460
+    type: regex
+    pattern: '3[,.\s]?460[.,]86'
+    match: contains
+    flags: i
+  - name: ga4-zero-from-17
+    type: regex
+    pattern: '2026-11-17|17 Nov|Nov(ember)? 17'
+    match: contains
+    flags: i
+  - name: event-id
+    type: regex
+    pattern: 'event_id|event ID'
+    match: contains
+    flags: i
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_pixel_events_api_check)'
+    match: not_contains
+  - name: findings-match
+    type: llm
+    criteria: |
+      The reply finds that Pixel and Events API purchases are not deduplicated from 2026-11-10 (same event_id needed), that TikTok is above real orders from that date, that GA4 lost the TikTok source from 2026-11-17 (reporting only, not bidding), and that GA4's total and the values are fine.
+    weight: 1
+  - name: money-honest
+    type: llm
+    criteria: |
+      Spend at stake counts only the Purchase-optimized campaigns from the change date (3,460.86), not the Reach campaign; it is called spend steered by a wrong signal, not money lost.
+    weight: 1
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://ads.tiktok.com/help/article/tiktok-pixel
+      - https://ads.tiktok.com/help/article/events-api
+      - https://ads.tiktok.com/resources/help/article/event-deduplication?lang=en
+      - https://ads.tiktok.com/resources/help/article/about-tiktok-events-manager
+      - https://ads.tiktok.com/resources/help/article/tiktok-events-manager-monitor-and-diagnose?lang=en
+      - https://ads.tiktok.com/help/article/attribution-settings-at-the-ad-group-level?lang=en
+      - https://ads.tiktok.com/resources/help/article/about-engaged-view-through-attribution
+      - https://ads.tiktok.com/resources/help/article/create-manage-reports
+      - https://support.google.com/analytics/answer/10917952
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_pixel_events_api_check (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

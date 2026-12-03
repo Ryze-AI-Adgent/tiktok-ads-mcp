@@ -1,0 +1,30 @@
+ryze-ai-agent-tiktok-ads-mcp
+Copyright (c) 2026 Ryze AI. Licensed under the MIT License (see LICENSE).
+
+This repository adapts ideas and facts from the open-source works below. No text was copied.
+Each source keeps its own license.
+
+1. AgriciDaniel/claude-ads, skill "ads-tiktok", file references/tiktok-audit.md
+   MIT License, Copyright (c) 2026 Daniel Agrici (AgriciDaniel)
+   Used in: skills/tiktok-ads-audit/references/checks.md (the list of setup items: Smart+, Spark Ads,
+   TikTok Shop, GMV Max, Search Ads, safe zone, sound and others). Rewritten in our words; no scores.
+
+2. Aaron He Zhu, skill "fatigue-frequency-manager" (https://github.com/aaron-he-zhu/aaron-marketing-skills)
+   Apache License 2.0
+   Used in: skills/tiktok-creative-fatigue/SKILL.md (the idea of telling creative fatigue, when reach
+   still holds, from audience saturation, when reach falls, with a rotate / widen / hold decision).
+   Only the idea was used; the thresholds and the text are ours. No files of that work are included.
+
+3. coreyhaines31/marketingskills, skill "conversion-tracking", file references/other-platforms.md
+   MIT License, Copyright (c) 2025 Corey Haines
+   Used in: skills/tiktok-pixel-events-api-check (facts checked against it: the "code not installed in
+   header" diagnostic, the SubmitForm and Lead events, Test Events). Facts only; no text copied.
+
+4. Ryze AI's own works (MIT), adapted here: the conversion-tracking-check skill
+   (github.com/guyfinland60-cpu/ryze-ai-agent-conversion-tracking-skills), the meta-creative-fatigue
+   and meta-performance-drop skills (github.com/guyfinland60-cpu/ryze-ai-agent-meta-ads-skills), and
+   Ryze AI's TikTok Ads plugin skill. The TikTok performance drop skill uses its own spend-mix
+   calculation and sample data.
+
+Logos in assets/logos and assets/tiles: simple-icons 16.38.1 (CC0-1.0). Brand marks remain trademarks
+of their owners. TikTok is a trademark of its owner; this project is not affiliated with TikTok.

@@ -1,0 +1,30 @@
+{
+  "name": "tiktok-ads",
+  "displayName": "TikTok Ads Skills by Ryze AI",
+  "version": "1.2.0",
+  "description": "TikTok Ads MCP and Claude skills by Ryze AI. Audit spend, spot creative fatigue, explain rising CPA, and check conversion tracking.",
+  "author": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=plugin_author"
+  },
+  "homepage": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=plugin_homepage",
+  "repository": "https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "keywords": [
+    "tiktok-ads",
+    "tiktok-ads-mcp",
+    "tiktok-marketing",
+    "claude-skills",
+    "claude-code",
+    "tiktok-ads-audit",
+    "creative-fatigue",
+    "performance-drop",
+    "tiktok-pixel",
+    "tiktok-events-api",
+    "conversion-tracking",
+    "agent-skills",
+    "mcp",
+    "ryze-ai"
+  ]
+}

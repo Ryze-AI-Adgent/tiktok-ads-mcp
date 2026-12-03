@@ -1,0 +1,60 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/,
+# and that scaffold.sh works as written. Keep the URL list in sync with skills/tiktok-ads-audit/references/links.md.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the daily ad group file, without the placement file. The skill runs every screen it can, skips the delivery mix and says which file adds it.
+tags: ["tiktok-ads-audit", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my TikTok ads. Ad groups by day for the last 28 days attached; our target cost per purchase is 40 USD.
+
+    The file is in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Same findings as sample-exports except the Pangle finding; the reply lists the placement export as what was not checked.
+
+graders:
+  - name: names-placement-export
+    type: regex
+    pattern: 'placement'
+    match: contains
+    flags: i
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_ads_audit)'
+    match: not_contains
+  - name: skips-delivery-mix-honestly
+    type: llm
+    criteria: |
+      The reply does not invent a placement finding. It says the delivery mix was not checked and that an ad group by placement export would add it. The other findings (page-load friction on Broad - UGC, cut or rebuild on Interest - Beauty lovers, pause candidate on Lookalike - Purchasers 2%) are present.
+    weight: 1
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://ads.tiktok.com/resources/help/article/create-manage-reports
+      - https://ads.tiktok.com/help/article/basic-data?lang=en
+      - https://ads.tiktok.com/resources/help/article/attribution-analytics-how-to-view-the-overview-page
+      - https://ads.tiktok.com/resources/help/article/how-to-use-view-report-in-tiktok-ads-manager?redirected=2
+      - https://ads.tiktok.com/resources/help/article/about-engaged-view-through-attribution
+      - https://ads.tiktok.com/help/article/attribution-settings-at-the-ad-group-level?lang=en
+      - https://ads.tiktok.com/resources/help/article/about-tiktok-events-manager
+      - https://ads.tiktok.com/resources/help/article/event-deduplication?lang=en
+      - https://ads.tiktok.com/help/article/spark-ads
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-tiktok-ads-mcp/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-tiktok-ads-mcp&utm_content=skill_offer_repeat_tiktok_ads_audit (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

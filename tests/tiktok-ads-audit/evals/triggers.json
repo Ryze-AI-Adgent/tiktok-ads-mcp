@@ -1,0 +1,71 @@
+{
+  "skill": "tiktok-ads-audit",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs.",
+  "runs": 3,
+  "should_trigger": [
+    "Audit my TikTok ads account. CPA went from about 40 to 53 USD in two weeks and I don't know why.",
+    "Review landed clicks, placements, and ad group budget in the last 28 days of TikTok Ads.",
+    "Make me a TikTok ads report for the last two weeks against the two weeks before, by ad group.",
+    "Where should I move TikTok budget? One retargeting ad group is cheap and always hits its budget, one interest ad group costs twice my target.",
+    "Here is my TikTok Ads Manager export of ad groups by day (adgroups.csv). Rank what to fix first by money at stake."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Which of my TikTok ads are fatigued? I have ads by week for 8 weeks.",
+      "similar_because": "TikTok ads, CTR falling",
+      "right_skill": "tiktok-creative-fatigue"
+    },
+    {
+      "prompt": "TikTok shows 210 purchases this month but Shopify has 150 orders. Is my Events API double counting?",
+      "similar_because": "TikTok purchases, CPA",
+      "right_skill": "tiktok-pixel-events-api-check"
+    },
+    {
+      "prompt": "Write a 15-second TikTok ad script for our new serum with a strong hook.",
+      "similar_because": "TikTok ads, creatives",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Audit my Meta ads: wasted spend, learning limited ad sets and placements.",
+      "similar_because": "ads audit, placements, budget",
+      "right_skill": "meta-ads-audit in meta-ads-skills"
+    },
+    {
+      "prompt": "Why did my TikTok cost per purchase increase? Quantify CPM, CTR and spend mix.",
+      "right_skill": "tiktok-performance-drop",
+      "similar_because": "both compare TikTok Ads performance across periods"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "our tiktok ads got way more expensive since early nov, same budget. export of ad groups by day attached (tt_adgroups.csv). what happened and what do i change?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "I run TikTok for a skincare client. Can you compare the last 14 days with the 14 before and tell me which ad groups to cut and which to scale?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is Pangle wasting my TikTok budget? I have spend and purchases by placement for two periods.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Give me 10 TikTok hook ideas for a protein bar.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Is my TikTok pixel firing twice on the thank-you page?",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Audit my Google Ads search campaigns for wasted spend.",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}
